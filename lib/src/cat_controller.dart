@@ -3,17 +3,66 @@ import 'package:flutter/foundation.dart';
 import 'cat_repository.dart';
 
 final class CatController extends ChangeNotifier {
-  CatController(CatRepository repository);
+  CatController(this._repository);
 
-  Cat? get cat => null;
-  int get likes => 0;
-  bool get isLoadingCat => false;
-  CatFailure? get catError => null;
-  bool get canActOnCat => false;
+  final CatRepository _repository;
 
-  // Compilable state contract for the red phase. T2–T4 supply the behavior.
-  Future<void> start() async {}
-  Future<void> like() async {}
-  Future<void> skip() async {}
-  Future<void> retryCat() async {}
+  Cat? _cat;
+  int _likes = 0;
+  bool _isLoadingCat = false;
+  CatFailure? _catError;
+  bool _disposed = false;
+
+  Cat? get cat => _cat;
+  int get likes => _likes;
+  bool get isLoadingCat => _isLoadingCat;
+  CatFailure? get catError => _catError;
+  bool get canActOnCat => _canLoad && _cat != null && _catError == null;
+
+  bool get _canLoad => !_disposed && !_isLoadingCat;
+
+  Future<void> start() async {
+    if (!_canLoad || _cat != null || _catError != null) return;
+    await _loadCat();
+  }
+
+  Future<void> like() async {
+    if (!canActOnCat) return;
+    _likes++;
+    await _loadCat();
+  }
+
+  Future<void> skip() async {
+    if (!canActOnCat) return;
+    await _loadCat();
+  }
+
+  Future<void> retryCat() async {
+    if (!_canLoad || _catError == null) return;
+    await _loadCat();
+  }
+
+  Future<void> _loadCat() async {
+    _isLoadingCat = true;
+    _catError = null;
+    notifyListeners();
+
+    try {
+      final nextCat = await _repository.fetchCat();
+      if (!_disposed) _cat = nextCat;
+    } on CatFailure catch (error) {
+      if (!_disposed) _catError = error;
+    } finally {
+      if (!_disposed) {
+        _isLoadingCat = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 }

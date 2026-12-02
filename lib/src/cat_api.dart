@@ -114,6 +114,13 @@ final class CatApi implements CatRepository {
     }
 
     final weight = breed['weight'];
+    const additionalFields = {
+      'history': 'История породы',
+      'alt_names': 'Другие названия',
+      'breed_group': 'Группа пород',
+      'bred_for': 'Назначение',
+      'perfect_for': 'Подходит для',
+    };
     return Breed(
       name: name,
       description: _nonBlank(breed['description']),
@@ -123,6 +130,10 @@ final class CatApi implements CatRepository {
       weight: weight is Map<String, Object?>
           ? _nonBlank(weight['metric'])
           : null,
+      additionalInfo: Map.unmodifiable({
+        for (final entry in additionalFields.entries)
+          entry.value: ?_nonBlank(breed[entry.key]),
+      }),
     );
   }
 

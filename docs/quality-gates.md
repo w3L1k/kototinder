@@ -57,6 +57,11 @@
 | `9bc9a3a` | `flutter test --no-pub --reporter expanded test/cat_app_test.dart --plain-name 'T7 / photo retry'` | Red, 1 прошёл, 3 упали | Добавлены случаи ошибки декодирования и повтора из деталей. Приоритет ошибки запроса уже проходил. |
 | `e37b62d` | `dart format .`, `flutter analyze --no-pub`, `flutter test --no-pub --reporter expanded` | Green, 46 из 46 | Все автоматические тесты T1–T8 прошли. Анализатор без замечаний. Повтор того же фото работает в ленте и деталях. |
 | `2187020` | `dart format .`, `flutter analyze --no-pub`, `flutter test --no-pub --reporter expanded` | Green, 46 из 46 | Усилена проверка повторного декодирования того же провайдера после сброса кеша. |
+| `8534796` | `flutter test --no-pub --reporter expanded '--dart-define=CAT_API_BASE_URL=https://[broken' test/review_regressions_test.dart` | Red, 1 прошёл, 4 упали | Воспроизведены согласованные находки ревью R1, R2, R3, R5. |
+| `7b0cc53` | `dart format .`, `flutter analyze --no-pub`, полный тестовый прогон с указанным выше невалидным адресом | Green, 51 из 51 | Проверен реальный запуск с ошибкой конфигурации. Анализатор без замечаний. |
+| `7b0cc53` | `flutter test --no-pub --reporter expanded` | Green, 50 прошли, 1 пропущен | Тест запуска с невалидным адресом выполняется только при соответствующем `--dart-define`. |
+
+История исправлений R1, R2, R3 и R5 сохранена в [отчёте блока](reviews/review-fixes.md). R4 о большом тексте на тесном экране отложен для отдельного решения пользователя.
 
 Проверки устройства, реального API и сборки APK запланированы на соответствующие этапы.
 

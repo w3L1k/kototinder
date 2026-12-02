@@ -60,6 +60,7 @@
 | `8534796` | `flutter test --no-pub --reporter expanded '--dart-define=CAT_API_BASE_URL=https://[broken' test/review_regressions_test.dart` | Red, 1 прошёл, 4 упали | Воспроизведены согласованные находки ревью R1, R2, R3, R5. |
 | `7b0cc53` | `dart format .`, `flutter analyze --no-pub`, полный тестовый прогон с указанным выше невалидным адресом | Green, 51 из 51 | Проверен реальный запуск с ошибкой конфигурации. Анализатор без замечаний. |
 | `7b0cc53` | `flutter test --no-pub --reporter expanded` | Green, 50 прошли, 1 пропущен | Тест запуска с невалидным адресом выполняется только при соответствующем `--dart-define`. |
+| `576c806` | Перед слиянием в main: `dart format --output=none --set-exit-if-changed lib test`, `flutter analyze --no-pub`, полный `flutter test --no-pub --reporter expanded` и повтор с `'--dart-define=CAT_API_BASE_URL=https://[broken'` | Green: форматирование без изменений, анализатор без замечаний; 50 прошли / 1 пропущен и 51 прошёл соответственно | Через PR #9 создан merge-коммит `657c204`; его дерево файлов совпадает с проверенным SHA и тегом `v0.0.1-alpha.1`. APK и проверки устройства описаны в GitHub Release. |
 
 История исправлений R1, R2, R3 и R5 сохранена в [отчёте блока](reviews/review-fixes.md). R4 о большом тексте на тесном экране отложен для отдельного решения пользователя.
 

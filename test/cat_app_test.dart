@@ -114,6 +114,57 @@ Finder imageWith(ImageProvider<Object> provider) => find.byWidgetPredicate(
 
 void main() {
   group('T5 / feed gestures and details', () {
+    testWidgets('exposes feed controls at a narrow viewport', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(320, 568));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final app = Harness();
+      await app.start(tester);
+
+      for (final (element, identifier) in [
+        (card, 'cat_card'),
+        (breedName, 'cat_breed_name'),
+        (counter, 'like_counter'),
+        (skip, 'dislike_button'),
+        (like, 'like_button'),
+      ]) {
+        expect(element.hitTestable(), findsOneWidget);
+        expect(
+          tester.getSemantics(element).getSemanticsData().identifier,
+          identifier,
+        );
+      }
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+      'a failed feed transition keeps the card and offers manual retry',
+      (tester) async {
+        final app = Harness();
+        await app.start(tester);
+        await tester.tap(like);
+        await tester.pump();
+        app.repository.catRequests.last.completeError(offline);
+        await finishTransition(tester);
+
+        expectBreedName(breedA.name);
+        expectCount(tester, 1);
+        expect(retry, findsOneWidget);
+        await tester.tap(skip);
+        await tester.tap(card);
+        await tester.pump();
+        expect(app.repository.catRequests, hasLength(2));
+        expect(find.text(breedA.description!), findsNothing);
+
+        await tester.tap(retry);
+        await tester.pump();
+        expect(app.repository.catRequests, hasLength(3));
+        await app.showCat(tester, catB);
+        expectBreedName(breedB.name);
+        expectCount(tester, 1);
+        expect(retry, findsNothing);
+      },
+    );
+
     for (final (label, positive, gesture) in [
       ('like button', true, false),
       ('skip button', false, false),

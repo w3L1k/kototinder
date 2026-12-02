@@ -180,14 +180,20 @@ final class _CatCard extends StatefulWidget {
 }
 
 final class _CatCardState extends State<_CatCard> {
-  late final Future<ImageProvider<Object>> _image;
+  late final CatPhotoSource _image;
   double _dragOffset = 0;
   bool _dragging = false;
 
   @override
   void initState() {
     super.initState();
-    _image = Future.sync(() => widget.loadImage(widget.cat.photo));
+    _image = CatPhotoSource(widget.cat.photo, widget.loadImage);
+  }
+
+  @override
+  void dispose() {
+    _image.dispose();
+    super.dispose();
   }
 
   @override
@@ -207,7 +213,7 @@ final class _CatCardState extends State<_CatCard> {
     unawaited(
       Navigator.of(context).push<void>(
         MaterialPageRoute(
-          builder: (_) => CatDetails(cat: cat, image: _image),
+          builder: (_) => CatDetails(cat: cat, source: _image),
         ),
       ),
     );
@@ -270,7 +276,12 @@ final class _CatCardState extends State<_CatCard> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(child: CatPhoto(image: _image)),
+                    Expanded(
+                      child: CatPhoto(
+                        source: _image,
+                        allowRetry: widget.enabled,
+                      ),
+                    ),
                     Padding(
                       padding: const EdgeInsets.all(16),
                       child: Semantics(

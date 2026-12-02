@@ -396,7 +396,7 @@ void main() {
     ) async {
       final app = Harness();
       await app.start(tester, photoFails: true);
-      await tester.tap(card);
+      await tester.tap(breedName);
       await finishTransition(tester);
       expect(retry, findsOneWidget);
       await tester.tap(retry);

@@ -1,2 +1,15 @@
 /.agent-work/
 /config.json
+
+# Flutter and Dart
+.dart_tool/
+.flutter-plugins-dependencies
+.packages
+/build/
+/coverage/
+/.pub-cache/
+/.pub/
+
+# IDE
+.idea/
+*.iml

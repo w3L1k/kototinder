@@ -14,5 +14,6 @@ final class CatDetails extends StatelessWidget {
   Widget build(BuildContext context) => BreedDetails(
     breed: cat.breed,
     photo: CatPhoto(source: source),
+    showAdditionalInfo: true,
   );
 }

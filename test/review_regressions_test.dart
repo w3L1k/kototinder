@@ -12,7 +12,7 @@ import 'package:kototinder/src/cat_api.dart';
 import 'package:kototinder/src/cat_app.dart';
 
 import 'cat_app_test.dart'
-    show Harness, breedName, catAPhoto, catalog, finishTransition, like, retry;
+    show Harness, breedName, catAPhoto, catalog, finishTransition, retry;
 import 'support/cat_fixtures.dart';
 
 const invalidEndpoint = 'https://[broken';
@@ -32,7 +32,6 @@ final class ReviewPhotoClient extends Fake implements HttpClient {
 
 Future<void> showNetworkPhoto(WidgetTester tester, HttpClient client) async {
   debugNetworkImageHttpClientProvider = () => client;
-  addTearDown(() => debugNetworkImageHttpClientProvider = null);
   final repository = ControlledRepository();
   await tester.pumpWidget(
     CatApp(
@@ -59,14 +58,18 @@ void main() {
     final client = ReviewPhotoClient(
       () async => throw const SocketException('image server unavailable'),
     );
-    await showNetworkPhoto(tester, client);
-    expect(retry, findsOneWidget);
-    expect(client.requests, [catA.photo]);
+    try {
+      await showNetworkPhoto(tester, client);
+      expect(retry, findsOneWidget);
+      expect(client.requests, [catA.photo]);
 
-    await tester.tap(breedName);
-    await finishTransition(tester);
-    expect(retry, findsOneWidget);
-    expect(client.requests, [catA.photo]);
+      await tester.tap(breedName);
+      await finishTransition(tester);
+      expect(retry, findsOneWidget);
+      expect(client.requests, [catA.photo]);
+    } finally {
+      debugNetworkImageHttpClientProvider = null;
+    }
   });
 
   testWidgets('a stalled image shows progress and then allows retry', (
@@ -74,20 +77,24 @@ void main() {
   ) async {
     final noResponse = Completer<HttpClientRequest>();
     final client = ReviewPhotoClient(() => noResponse.future);
-    await showNetworkPhoto(tester, client);
-    expect(client.requests, [catA.photo]);
-    final loadingWhilePending = find
-        .bySemanticsLabel('Загрузка фото')
-        .evaluate()
-        .isNotEmpty;
+    try {
+      await showNetworkPhoto(tester, client);
+      expect(client.requests, [catA.photo]);
+      final loadingWhilePending = find
+          .bySemanticsLabel('Загрузка фото')
+          .evaluate()
+          .isNotEmpty;
 
-    await tester.pump(const Duration(seconds: 11));
-    await tester.pump();
-    expect(
-      (loadingWhilePending, retry.evaluate().isNotEmpty),
-      (true, true),
-      reason: 'Show progress while waiting and a retry after the deadline.',
-    );
+      await tester.pump(const Duration(seconds: 11));
+      await tester.pump();
+      expect(
+        (loadingWhilePending, retry.evaluate().isNotEmpty),
+        (true, true),
+        reason: 'Show progress while waiting and a retry after the deadline.',
+      );
+    } finally {
+      debugNetworkImageHttpClientProvider = null;
+    }
   });
 
   testWidgets('cat details show the breed history when supplied by the API', (

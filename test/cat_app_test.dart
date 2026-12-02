@@ -83,6 +83,10 @@ final class Harness {
 
 Future<void> finishTransition(WidgetTester tester) async {
   await tester.pump();
+  // Image decoding runs on the engine outside the test's fake clock.
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 10)),
+  );
   await tester.pump(const Duration(milliseconds: 500));
   await tester.pump();
 }
@@ -110,7 +114,12 @@ void expectBreedName(String name) {
 }
 
 Finder imageWith(ImageProvider<Object> provider) => find.byWidgetPredicate(
-  (widget) => widget is Image && widget.image == provider,
+  (widget) =>
+      widget is RawImage &&
+      widget.key == ObjectKey(provider) &&
+      widget.image != null &&
+      widget.image!.width > 0 &&
+      widget.image!.height > 0,
 );
 
 void main() {

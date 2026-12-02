@@ -15,7 +15,7 @@ void main() {
     CatApp(
       repository: CatApi(
         client: http.Client(),
-        baseUrl: Uri.parse(baseUrl),
+        baseUrl: Uri.tryParse(baseUrl) ?? Uri(),
         apiKey: apiKey,
       ),
       loadImage: (photo) async => NetworkImage(photo.toString()),

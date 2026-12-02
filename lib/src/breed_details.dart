@@ -3,10 +3,16 @@ import 'package:flutter/material.dart';
 import 'cat_repository.dart';
 
 final class BreedDetails extends StatelessWidget {
-  const BreedDetails({super.key, required this.breed, this.photo});
+  const BreedDetails({
+    super.key,
+    required this.breed,
+    this.photo,
+    this.showAdditionalInfo = false,
+  });
 
   final Breed breed;
   final Widget? photo;
+  final bool showAdditionalInfo;
 
   @override
   Widget build(BuildContext context) {
@@ -17,6 +23,7 @@ final class BreedDetails extends StatelessWidget {
       'Темперамент': breed.temperament,
       'Продолжительность жизни': breed.lifeSpan,
       'Вес': breed.weight,
+      if (showAdditionalInfo) ...breed.additionalInfo,
     };
 
     return Scaffold(

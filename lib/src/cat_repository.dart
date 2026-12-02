@@ -6,6 +6,7 @@ final class Breed {
     this.temperament,
     this.lifeSpan,
     this.weight,
+    this.additionalInfo = const {},
   });
 
   final String name;
@@ -14,6 +15,7 @@ final class Breed {
   final String? temperament;
   final String? lifeSpan;
   final String? weight;
+  final Map<String, String> additionalInfo;
 }
 
 final class Cat {

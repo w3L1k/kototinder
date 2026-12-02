@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kototinder/src/cat_controller.dart';
 import 'package:kototinder/src/cat_repository.dart';
@@ -51,6 +53,52 @@ void main() {
     },
   );
 
+  test('T2 / repeated start cannot bypass a manual retry', () async {
+    final start = controller.start();
+    final repeatedStart = controller.start();
+    expect(repository.catRequests, hasLength(1));
+    repository.catRequests.single.completeError(offline);
+    await Future.wait([start, repeatedStart]);
+
+    await controller.start();
+    expect(controller.catError?.kind, CatFailureKind.network);
+    expect(repository.catRequests, hasLength(1));
+
+    final retry = controller.retryCat();
+    repository.catRequests.last.complete(catA);
+    await retry;
+    await controller.start();
+    expect(controller.cat, catA);
+    expect(repository.catRequests, hasLength(2));
+  });
+
+  for (final fails in [false, true]) {
+    test(
+      'T2 / ignores a late ${fails ? 'error' : 'success'} after disposal',
+      () async {
+        final detached = CatController(repository);
+        var notifications = 0;
+        detached.addListener(() => notifications++);
+        final start = detached.start();
+        detached.dispose();
+        expect(repository.catRequests, hasLength(1));
+        final request = repository.catRequests.single;
+        if (fails) {
+          request.completeError(offline);
+        } else {
+          request.complete(catA);
+        }
+
+        await start;
+        expect(
+          notifications,
+          1,
+          reason: 'Only the initial loading state was published',
+        );
+      },
+    );
+  }
+
   for (final likeFirst in [true, false]) {
     final firstAction = likeFirst ? 'like' : 'skip';
     test(
@@ -79,6 +127,30 @@ void main() {
       },
     );
   }
+
+  test('T3 / publishes likes and the input lock together', () async {
+    await startWithCat();
+    final states = <(bool, bool, int)>[];
+    controller.addListener(() {
+      states.add((
+        controller.isLoadingCat,
+        controller.canActOnCat,
+        controller.likes,
+      ));
+      if (states.length == 1) {
+        unawaited(controller.like());
+      }
+    });
+
+    final like = controller.like();
+    expect(states, [(true, false, 1)]);
+    expect(repository.catRequests, hasLength(2));
+    repository.catRequests.last.complete(catB);
+    await like;
+
+    expect(states, [(true, false, 1), (false, true, 1)]);
+    expect(controller.cat, catB);
+  });
 
   test(
     'T4 / keeps the accepted like and ignores actions until retry succeeds',

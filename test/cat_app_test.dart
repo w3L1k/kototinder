@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -356,6 +357,65 @@ void main() {
 
   group('T7 / photo retry', () {
     testWidgets(
+      'a decoder failure retries the same image provider after cache eviction',
+      (tester) async {
+        final app = Harness();
+        await tester.pumpWidget(
+          CatApp(repository: app.repository, loadImage: app.loadImage),
+        );
+        app.repository.catRequests.single.complete(catA);
+        await tester.pump();
+        final bytes = Uint8List.fromList(base64Decode(pixelPng));
+        bytes[0] = 0;
+        final provider = MemoryImage(bytes);
+        app.images[catA.photo]!.single.complete(provider);
+        await tester.runAsync(() async {
+          await precacheImage(
+            provider,
+            tester.element(card),
+            onError: (error, stack) {},
+          );
+        });
+        await finishTransition(tester);
+        expect(retry, findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await tester.tap(retry);
+        await tester.pump();
+        await tester.runAsync(() async => Future<void>.delayed(Duration.zero));
+        await tester.pump();
+        expect(app.images[catA.photo], hasLength(2));
+        bytes[0] = 137;
+        app.images[catA.photo]!.last.complete(provider);
+        await finishTransition(tester);
+        expect(imageWith(provider), findsOneWidget);
+        expect(retry, findsNothing);
+        expect(app.repository.catRequests, hasLength(1));
+      },
+    );
+
+    testWidgets('retry in details also repairs the feed photo on Back', (
+      tester,
+    ) async {
+      final app = Harness();
+      await app.start(tester, photoFails: true);
+      await tester.tap(breedName);
+      await finishTransition(tester);
+      expect(retry, findsOneWidget);
+      await tester.tap(retry);
+      await tester.pump();
+      expect(app.images[catA.photo], hasLength(2));
+      app.images[catA.photo]!.last.complete(catAPhoto);
+      await finishTransition(tester);
+      expect(imageWith(catAPhoto), findsOneWidget);
+      await tester.pageBack();
+      await finishTransition(tester);
+      expect(imageWith(catAPhoto), findsOneWidget);
+      expect(retry, findsNothing);
+      expectCount(tester, 0);
+      expect(app.repository.catRequests, hasLength(1));
+    });
+
+    testWidgets(
       'retries the same photo and leaves cat, count and actions intact',
       (tester) async {
         final app = Harness();
@@ -373,6 +433,7 @@ void main() {
         expect(retry, findsOneWidget);
         expectCount(tester, 0);
 
+        await tester.tap(retry);
         await tester.tap(retry);
         await tester.pump();
         expect(app.repository.catRequests, hasLength(1));

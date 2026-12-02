@@ -78,6 +78,7 @@ final class CatPhoto extends StatelessWidget {
                   );
                 }
                 return Image(
+                  key: ObjectKey(image),
                   image: provider,
                   fit: BoxFit.cover,
                   excludeFromSemantics: true,

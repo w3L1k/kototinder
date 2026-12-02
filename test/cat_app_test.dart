@@ -365,7 +365,8 @@ void main() {
         );
         app.repository.catRequests.single.complete(catA);
         await tester.pump();
-        final bytes = Uint8List.fromList([0, 1, 2]);
+        final bytes = Uint8List.fromList(base64Decode(pixelPng));
+        bytes[0] = 0;
         final provider = MemoryImage(bytes);
         app.images[catA.photo]!.single.complete(provider);
         await tester.runAsync(() async {
@@ -383,9 +384,10 @@ void main() {
         await tester.runAsync(() async => Future<void>.delayed(Duration.zero));
         await tester.pump();
         expect(app.images[catA.photo], hasLength(2));
-        app.images[catA.photo]!.last.complete(catAPhoto);
+        bytes[0] = 137;
+        app.images[catA.photo]!.last.complete(provider);
         await finishTransition(tester);
-        expect(imageWith(catAPhoto), findsOneWidget);
+        expect(imageWith(provider), findsOneWidget);
         expect(retry, findsNothing);
         expect(app.repository.catRequests, hasLength(1));
       },

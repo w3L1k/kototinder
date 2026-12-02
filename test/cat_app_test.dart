@@ -264,6 +264,32 @@ void main() {
 
   group('T6 / breed catalog', () {
     testWidgets(
+      'keeps a pending catalog request across tab changes at 320 px',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(320, 568));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        final app = Harness();
+        await app.start(tester);
+        await app.switchTab(tester, catalog);
+        expect(
+          tester.getSemantics(catalog).getSemanticsData().identifier,
+          'breeds_tab',
+        );
+        expect(app.repository.breedRequests, hasLength(1));
+        await app.switchTab(tester, feed);
+        await app.switchTab(tester, catalog);
+        expect(app.repository.breedRequests, hasLength(1));
+        app.repository.breedRequests.single.complete([breedB]);
+        await finishTransition(tester);
+        await tester.tap(find.text(breedB.name));
+        await finishTransition(tester);
+        expect(find.text(breedB.origin!), findsOneWidget);
+        expect(find.text('Вес'), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
       'loads once, displays breed details and keeps catalog after a feed error',
       (tester) async {
         final app = Harness();

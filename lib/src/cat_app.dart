@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'cat_controller.dart';
+import 'breeds_page.dart';
 import 'cat_feed.dart';
 import 'cat_photo.dart';
 import 'cat_repository.dart';
@@ -45,7 +46,68 @@ final class _CatAppState extends State<CatApp> {
           surface: const Color(0xFFFFF8F3),
         ),
       ),
-      home: CatFeed(controller: _controller, loadImage: widget.loadImage),
+      home: _CatTabs(controller: _controller, loadImage: widget.loadImage),
+    );
+  }
+}
+
+final class _CatTabs extends StatefulWidget {
+  const _CatTabs({required this.controller, required this.loadImage});
+
+  final CatController controller;
+  final CatImageLoader loadImage;
+
+  @override
+  State<_CatTabs> createState() => _CatTabsState();
+}
+
+final class _CatTabsState extends State<_CatTabs> {
+  int _selected = 0;
+  bool _visitedBreeds = false;
+
+  void _select(int index) {
+    setState(() {
+      _selected = index;
+      if (index == 1) _visitedBreeds = true;
+    });
+    if (index == 1) unawaited(widget.controller.openBreeds());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: IndexedStack(
+        index: _selected,
+        children: [
+          CatFeed(controller: widget.controller, loadImage: widget.loadImage),
+          if (_visitedBreeds)
+            BreedsPage(controller: widget.controller)
+          else
+            const SizedBox.shrink(),
+        ],
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selected,
+        onDestinationSelected: _select,
+        destinations: [
+          NavigationDestination(
+            icon: Semantics(
+              key: const ValueKey('cats_tab'),
+              identifier: 'cats_tab',
+              child: const Icon(Icons.pets_outlined),
+            ),
+            label: 'Коты',
+          ),
+          NavigationDestination(
+            icon: Semantics(
+              key: const ValueKey('breeds_tab'),
+              identifier: 'breeds_tab',
+              child: const Icon(Icons.list_alt_rounded),
+            ),
+            label: 'Породы',
+          ),
+        ],
+      ),
     );
   }
 }

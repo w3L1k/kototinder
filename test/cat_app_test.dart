@@ -117,9 +117,6 @@ void main() {
     testWidgets('exposes feed controls at a narrow viewport', (tester) async {
       await tester.binding.setSurfaceSize(const Size(320, 568));
       addTearDown(() => tester.binding.setSurfaceSize(null));
-      final semantics = tester.ensureSemantics();
-      addTearDown(semantics.dispose);
-
       final app = Harness();
       await app.start(tester);
 

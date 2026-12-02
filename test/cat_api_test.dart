@@ -22,12 +22,13 @@ CatApi apiWith(
   Future<http.Response> Function(http.Request) handler, {
   String key = fakeKey,
   Duration timeout = const Duration(seconds: 10),
+  Uri? endpoint,
 }) {
   final client = MockClient(handler);
   addTearDown(client.close);
   return CatApi(
     client: client,
-    baseUrl: baseUrl,
+    baseUrl: endpoint ?? baseUrl,
     apiKey: key,
     timeout: timeout,
   );
@@ -54,6 +55,7 @@ void main() {
         expect(requests.single.url.host, baseUrl.host);
         expect(requests.single.url.path, '/v1/images/search');
         expect(requests.single.url.queryParameters['has_breeds'], '1');
+        expect(requests.single.url.queryParameters['include_breeds'], '1');
         expect(requests.single.headers['x-api-key'], fakeKey);
         expect(cat.photo.toString(), 'https://images.example.test/cat.jpg');
         expect(cat.breed.name, 'Сибирская');
@@ -135,11 +137,43 @@ void main() {
     }
 
     test('reports missing catalog configuration without a real key', () async {
-      final api = apiWith((_) async => jsonResponse('forbidden', 403), key: '');
+      final api = apiWith(
+        (_) async => fail('Missing key must fail before HTTP'),
+        key: '',
+      );
       await expectLater(
         api.fetchBreeds(),
         throwsA(failure(CatFailureKind.missingKey)),
       );
+    });
+
+    test('rejects an HTTP endpoint before sending the key', () async {
+      final api = apiWith(
+        (_) async => fail('The key must only be sent over HTTPS'),
+        endpoint: baseUrl.replace(scheme: 'http'),
+      );
+      await expectLater(
+        api.fetchBreeds(),
+        throwsA(failure(CatFailureKind.invalidConfiguration)),
+      );
+    });
+
+    test('does not forward the key on a redirect', () async {
+      final requests = <http.Request>[];
+      final api = apiWith((request) async {
+        requests.add(request);
+        return http.Response(
+          '',
+          302,
+          headers: {'location': 'https://other.example.test/'},
+        );
+      });
+
+      await expectLater(
+        api.fetchBreeds(),
+        throwsA(failure(CatFailureKind.http)),
+      );
+      expect(requests.single.followRedirects, isFalse);
     });
 
     test('maps an offline client failure to a network error', () async {

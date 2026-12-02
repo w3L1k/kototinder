@@ -24,6 +24,7 @@ final class Cat {
 }
 
 enum CatFailureKind {
+  invalidConfiguration,
   invalidResponse,
   network,
   timeout,

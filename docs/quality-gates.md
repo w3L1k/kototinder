@@ -48,8 +48,11 @@
 | `0cbe67b` | T2–T4. `flutter test --no-pub --reporter expanded test/cat_controller_test.dart` | Red, 8 тестов упали | Контроллер ещё не запускает начальную загрузку. Тесты, которым нужен первый кот, останавливаются на стартовых ожиданиях. |
 | `47d7a2e` | `dart format .`, `flutter analyze --no-pub`, `flutter test --no-pub --reporter expanded test/cat_api_test.dart test/cat_controller_test.dart` | Green, 28 из 28 | Прошли 20 тестов API и 8 тестов контроллера. Анализатор без замечаний. |
 | `47d7a2e` | T1–T8. `flutter test --no-pub --reporter expanded` | 28 прошли, 13 упали | Все падения в тестах виджетов T5–T8, которые ждут запуска загрузки из интерфейса. |
+| `8c7528a` | T5. `flutter test --no-pub --reporter expanded test/cat_app_test.dart --plain-name 'T5 / feed gestures and details'` | Red, 8 тестов упали | Экран ещё не запускает начальную загрузку. |
+| `2d85477` | `dart format .`, `flutter analyze --no-pub`, тесты T5 и `flutter test --no-pub --reporter expanded test/cat_api_test.dart test/cat_controller_test.dart` | Green, 36 из 36 | Прошли 8 тестов T5 и 28 тестов T1–T4. Анализатор без замечаний. |
+| `2d85477` | T1–T8. `flutter test --no-pub --reporter expanded` | 38 прошли, 5 упали | Падения относятся к вкладке пород, повтору загрузки фото и переключению вкладок. Уже проходят проверка приоритета ошибки запроса над ошибкой фото и завершение запроса после закрытия приложения. |
 
-После подключения контроллера к интерфейсу нужно снова прогнать тесты виджетов, чтобы проверить падения на целевых ожиданиях. Проверки устройства, реального API и сборки APK запланированы на соответствующие этапы.
+Проверки устройства, реального API и сборки APK запланированы на соответствующие этапы.
 
 ## Ревью результата агента
 
